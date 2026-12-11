@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for local development.
+# In production, set BETTER_AUTH_SECRET in the Cloudflare Dashboard under:
+# Workers & Pages -> payvero -> Settings -> Variables and Secrets
+BETTER_AUTH_SECRET=replace-with-a-random-string-at-least-32-chars-long

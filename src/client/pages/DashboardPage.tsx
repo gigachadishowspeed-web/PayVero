@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import {
   categoryIcons,
   formatEuro,
   type Transaction,
   type TransactionsResponse,
 } from "@shared/index";
+import { authClient } from "../lib/auth-client";
 
 export default function DashboardPage() {
+  const { data: session } = authClient.useSession();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +46,8 @@ export default function DashboardPage() {
     };
   }, []);
 
+  const firstName = session?.user.name?.trim().split(/\s+/)[0] || "there";
+
   const income = transactions
     .filter((t) => t.type === "in")
     .reduce((sum, t) => sum + t.amountCents, 0);
@@ -61,13 +66,25 @@ export default function DashboardPage() {
   const biggest = categories[0]?.[1] ?? 1;
 
   const recent = [...transactions]
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
     .slice(0, 5);
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold text-navy">Hello, Alex 👋</h1>
-      <p className="mb-6 text-navy/60">Here is how your month is going.</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold text-navy">
+            Hello, {firstName} 👋
+          </h1>
+          <p className="text-navy/60">Here is how your month is going.</p>
+        </div>
+        <Link
+          to="/dashboard/transactions"
+          className="rounded-2xl bg-emerald px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
+        >
+          + Add transaction
+        </Link>
+      </div>
 
       {error && (
         <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 font-semibold text-red-700">
@@ -101,9 +118,11 @@ export default function DashboardPage() {
           </div>
 
           <div className="my-5 rounded-2xl bg-mint/40 p-4 font-semibold">
-            {left >= 0
-              ? `You are ${formatEuro(left)} ahead this month. Keep it flowing. 🌿`
-              : "Spending is a little ahead of income this month. A small tweak can bring it back."}
+            {transactions.length === 0
+              ? "Welcome to PayVero! Add your first income or expense in Activity to start tracking. 🌱"
+              : left >= 0
+                ? `You are ${formatEuro(left)} ahead this month. Keep it flowing. 🌿`
+                : "Spending is a little ahead of income this month. A small tweak can bring it back."}
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
@@ -111,48 +130,66 @@ export default function DashboardPage() {
               <h2 className="mb-4 text-lg font-extrabold">
                 Where your money goes
               </h2>
-              {categories.map(([name, cents]) => (
-                <div key={name} className="mb-4">
-                  <div className="flex justify-between font-bold">
-                    <span>
-                      {categoryIcons[name] ?? "✨"} {name}
-                    </span>
-                    <span>{formatEuro(cents)}</span>
+              {categories.length === 0 ? (
+                <p className="py-4 text-sm text-navy/60">
+                  No spending recorded yet.
+                </p>
+              ) : (
+                categories.map(([name, cents]) => (
+                  <div key={name} className="mb-4 last:mb-0">
+                    <div className="flex justify-between font-bold">
+                      <span>
+                        {categoryIcons[name] ?? "✨"} {name}
+                      </span>
+                      <span>{formatEuro(cents)}</span>
+                    </div>
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-navy/10">
+                      <div
+                        className="h-full rounded-full bg-emerald"
+                        style={{ width: `${(cents / biggest) * 100}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-navy/10">
-                    <div
-                      className="h-full rounded-full bg-emerald"
-                      style={{ width: `${(cents / biggest) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </section>
 
             <section className="rounded-3xl border border-navy/10 bg-white p-5">
               <h2 className="mb-2 text-lg font-extrabold">Recent activity</h2>
-              {recent.map((t) => (
-                <div
-                  key={t.id}
-                  className="flex items-center gap-3 border-b border-navy/10 py-3 last:border-0"
-                >
-                  <div className="grid h-10 w-10 place-items-center rounded-2xl bg-mint/40 text-xl">
-                    {categoryIcons[t.category] ?? "✨"}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold">{t.note}</p>
-                    <p className="text-sm text-navy/60">
-                      {t.category} · {t.date}
+              {recent.length === 0 ? (
+                <p className="py-4 text-sm text-navy/60">
+                  No activity yet.{" "}
+                  <Link
+                    to="/dashboard/transactions"
+                    className="font-bold text-emerald"
+                  >
+                    Add your first transaction
+                  </Link>
+                </p>
+              ) : (
+                recent.map((t) => (
+                  <div
+                    key={t.id}
+                    className="flex items-center gap-3 border-b border-navy/10 py-3 last:border-0"
+                  >
+                    <div className="grid h-10 w-10 place-items-center rounded-2xl bg-mint/40 text-xl">
+                      {categoryIcons[t.category] ?? "✨"}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold">{t.note || t.category}</p>
+                      <p className="text-sm text-navy/60">
+                        {t.category} · {t.date}
+                      </p>
+                    </div>
+                    <p
+                      className={`font-extrabold ${t.type === "in" ? "text-emerald" : ""}`}
+                    >
+                      {t.type === "in" ? "+" : "−"}
+                      {formatEuro(t.amountCents)}
                     </p>
                   </div>
-                  <p
-                    className={`font-extrabold ${t.type === "in" ? "text-emerald" : ""}`}
-                  >
-                    {t.type === "in" ? "+" : "−"}
-                    {formatEuro(t.amountCents)}
-                  </p>
-                </div>
-              ))}
+                ))
+              )}
             </section>
           </div>
         </>

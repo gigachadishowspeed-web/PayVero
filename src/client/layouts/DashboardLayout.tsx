@@ -1,16 +1,30 @@
-import { Link, Outlet, useNavigate } from "react-router";
+import { Link, Navigate, Outlet, useNavigate } from "react-router";
 import Logo from "../components/Logo";
 import Nav from "../components/Nav";
+import { authClient } from "../lib/auth-client";
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
+  const { data: session, isPending } = authClient.useSession();
 
   async function handleLogout() {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await authClient.signOut();
     } finally {
-      navigate("/login");
+      navigate("/login", { replace: true });
     }
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="font-bold text-navy/60">Loading your account...</p>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return <Navigate to="/login" replace />;
   }
 
   return (
@@ -22,6 +36,9 @@ export default function DashboardLayout() {
         </Link>
         <Nav variant="side" />
         <div className="flex-1" />
+        <div className="mb-2 px-4 text-xs font-semibold text-white/50 truncate">
+          {session.user.email}
+        </div>
         <button
           type="button"
           onClick={handleLogout}
