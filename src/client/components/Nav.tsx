@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router";
 
 const items = [
   { href: "/dashboard", label: "Home", icon: "🏡" },
@@ -11,7 +8,7 @@ const items = [
 ];
 
 export default function Nav({ variant }: { variant: "side" | "tabs" }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
 
   return (
     <>
@@ -22,7 +19,7 @@ export default function Nav({ variant }: { variant: "side" | "tabs" }) {
           return (
             <Link
               key={item.href}
-              href={item.href}
+              to={item.href}
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-bold ${
                 active ? "bg-emerald text-white" : "text-white/70 hover:bg-white/10"
               }`}
@@ -36,7 +33,7 @@ export default function Nav({ variant }: { variant: "side" | "tabs" }) {
         return (
           <Link
             key={item.href}
-            href={item.href}
+            to={item.href}
             className={`flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-xs font-bold ${
               active ? "bg-emerald text-white" : "text-white/70"
             }`}

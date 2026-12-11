@@ -6,6 +6,7 @@
   --mint: #BDE8D3;
   --background: #F7F8F4;
   --foreground: #142B3B;
+  --font-nunito: "Nunito";
 }
 
 @theme inline {

@@ -1,11 +1,4 @@
-export type Transaction = {
-  id: number;
-  type: "in" | "out";
-  amountCents: number;
-  category: string;
-  date: string;
-  note: string;
-};
+import type { Transaction } from "./types";
 
 export const categoryIcons: Record<string, string> = {
   Housing: "🏠",
@@ -17,7 +10,7 @@ export const categoryIcons: Record<string, string> = {
   Salary: "💼",
 };
 
-export const transactions: Transaction[] = [
+export const seedTransactions: Transaction[] = [
   { id: 1, type: "in", amountCents: 240000, category: "Salary", date: "2026-12-01", note: "Monthly salary" },
   { id: 2, type: "out", amountCents: 78000, category: "Housing", date: "2026-12-01", note: "Rent" },
   { id: 3, type: "out", amountCents: 6450, category: "Food", date: "2026-12-03", note: "Groceries" },

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Logo from "./Logo";
 
 export default function AuthCard({
@@ -5,7 +6,7 @@ export default function AuthCard({
   children,
 }: {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <main className="min-h-screen flex items-center justify-center bg-navy p-5">
