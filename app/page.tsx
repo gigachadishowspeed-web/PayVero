@@ -1,0 +1,28 @@
+import Link from "next/link";
+import Logo from "./components/Logo";
+
+export default function Home() {
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
+      <div className="flex items-center gap-3">
+        <Logo size={56} />
+        <h1 className="text-4xl font-extrabold text-navy">PayVero</h1>
+      </div>
+      <p className="text-lg text-navy/70">Feel good about your money.</p>
+      <div className="mt-4 flex gap-3">
+        <Link
+          href="/register"
+          className="rounded-2xl bg-emerald px-6 py-3 font-bold text-white hover:opacity-90"
+        >
+          Get started
+        </Link>
+        <Link
+          href="/login"
+          className="rounded-2xl border-2 border-emerald px-6 py-3 font-bold text-emerald"
+        >
+          Log in
+        </Link>
+      </div>
+    </main>
+  );
+}
